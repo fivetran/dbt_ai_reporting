@@ -1,5 +1,5 @@
 version: 0.3.0
-pr_number: null
+pr_number: 10
 schema_data_changes:
   entries:
   - models:

@@ -88,7 +88,9 @@ openai as (
         cache_read_tokens as tokens_cache_read,
         cast(null as {{ dbt.type_int() }}) as tokens_cache_creation,
         coalesce(input_tokens, 0) + coalesce(output_tokens, 0) + coalesce(cache_read_tokens, 0) as total_tokens,
-        {% if var('openai__code_report_credit_rate', []) != [] %}
+        {#- Mirrors openai__code_report, which only creates estimated_cost_amount when a credit rate is set.
+            openai__code_report_credit_rate is the earlier name, kept as a fallback. -#}
+        {% if var('openai__credit_rate', var('openai__code_report_credit_rate', none)) is not none %}
             estimated_cost_amount as estimated_cost,
         {% else %}
             cast(null as {{ dbt.type_float() }}) as estimated_cost,

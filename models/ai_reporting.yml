@@ -97,11 +97,11 @@ models:
       - name: total_tokens
         description: Sum of all token types reported for this row.
       - name: estimated_cost
-        description: Estimated cost in estimated_cost_currency. Populated on Claude rows when `claude__using_claude_code_usage_report_model_breakdown` is enabled; on OpenAI rows, populated only when the openai__code_report_credit_rate var is set.
+        description: Estimated cost in estimated_cost_currency. Populated on Claude rows when `claude__using_claude_code_usage_report_model_breakdown` is enabled; on OpenAI rows, populated only when the `openai__credit_rate` var (or the earlier `openai__code_report_credit_rate`) is set, and null when `credits` is null.
       - name: estimated_cost_currency
         description: "{{ doc('currency') }}"
       - name: credits
-        description: Codex usage in OpenAI credits -- not USD, and not directly comparable to estimated_cost. Always null on Claude rows.
+        description: Codex usage in OpenAI credits -- not USD, and not directly comparable to estimated_cost. Always null on Claude rows. Null on OpenAI rows when the source reports no credits, which is the case from 2026-10-10, when the Codex Analytics API stopped returning them. Codex cost from that date is in `openai__compliance_cost_report` (products `codex` and `work`).
 
   - name: ai_reporting__enterprise_report
     description: >

@@ -15,7 +15,7 @@ schema_data_changes:
 new_features:
 - description: '`estimated_cost` on OpenAI rows of `ai_reporting__code_report` now
     reads the new `openai__credit_rate` variable from `dbt_openai`. `openai__code_report_credit_rate`
-    is still read when `openai__credit_rate` isn''t set.'
+    is still read when `openai__credit_rate` isn't set.'
 dependencies:
 - package: fivetran/openai
   old_version: '[">=0.2.0", "<0.3.0"]'

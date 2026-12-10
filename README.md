@@ -40,7 +40,7 @@ By default, this package materializes the following final tables:
 | Table | Description |
 | :---- | :---- |
 | [`ai_reporting__cost_report`](https://fivetran.github.io/dbt_ai_reporting/#!/model/model.ai_reporting.ai_reporting__cost_report) | One row per platform, source_relation, date_day, account (workspace for Claude, project for OpenAI), model, cost_type, and token_unit_type. Combines Claude and OpenAI cost and token usage; cost is real USD on both platforms.<br><br>**Example Analytics Questions:**<ul><li>How does token cost compare between Claude and OpenAI for the same time period?</li><li>Which models or workspaces are driving the most spend?</li><li>How is spend trending week over week across both vendors?</li></ul> |
-| [`ai_reporting__code_report`](https://fivetran.github.io/dbt_ai_reporting/#!/model/model.ai_reporting.ai_reporting__code_report) | One row per platform, source_relation, date_day, and user. Combines Claude Code and Codex CLI lines-of-code and token usage. Claude cost is always in USD when `claude__using_claude_code_usage_report_model_breakdown` is enabled; OpenAI's `estimated_cost` is null unless you set `openai__code_report_credit_rate` to convert its credits into an estimated USD figure, and OpenAI credits are always available in their own column.<br><br>**Example Analytics Questions:**<ul><li>Which developers are the heaviest users of AI coding assistants?</li><li>How does coding-assistant activity trend over time per user?</li><li>How much token volume is Claude Code driving compared to Codex CLI?</li></ul> |
+| [`ai_reporting__code_report`](https://fivetran.github.io/dbt_ai_reporting/#!/model/model.ai_reporting.ai_reporting__code_report) | One row per platform, source_relation, date_day, and user. Combines Claude Code and Codex CLI lines-of-code and token usage. Claude cost is always in USD when `claude__using_claude_code_usage_report_model_breakdown` is enabled; OpenAI's `estimated_cost` is null unless you set `openai__credit_rate` to convert its credits into an estimated USD figure, and OpenAI credits are available in their own column (null from 2026-10-10, when the Codex Analytics API stopped returning them).<br><br>**Example Analytics Questions:**<ul><li>Which developers are the heaviest users of AI coding assistants?</li><li>How does coding-assistant activity trend over time per user?</li><li>How much token volume is Claude Code driving compared to Codex CLI?</li></ul> |
 | [`ai_reporting__enterprise_report`](https://fivetran.github.io/dbt_ai_reporting/#!/model/model.ai_reporting.ai_reporting__enterprise_report) | One row per platform, source_relation, date_day, actor, model, and product. Combines Claude and OpenAI enterprise (seat-level) usage; cost is populated only on Claude rows.<br><br>**Example Analytics Questions:**<ul><li>Which products (chat, Claude Code, etc.) are seeing the most usage per actor?</li><li>How does seat-level usage vary across models?</li><li>Which actors are the heaviest enterprise users on each platform?</li></ul> |
 | [`ai_reporting__user_summary`](https://fivetran.github.io/dbt_ai_reporting/#!/model/model.ai_reporting.ai_reporting__user_summary) | One row per platform, source_relation, and user. Combines lifetime and month-to-date usage summaries; tokens and active days are populated on both platforms, cost only on Claude.<br><br>**Example Analytics Questions:**<ul><li>Who are your most active users across both AI platforms?</li><li>How does a user's month-to-date usage compare to their lifetime usage?</li><li>How many active days has each user logged this month?</li></ul> |
 
@@ -78,7 +78,7 @@ Include the following package version in your `packages.yml` file:
 ```yaml
 packages:
   - package: fivetran/ai_reporting
-    version: [">=0.2.0", "<0.3.0"] # we recommend using ranges to capture non-breaking changes automatically
+    version: [">=0.3.0", "<0.4.0"] # we recommend using ranges to capture non-breaking changes automatically
 ```
 
 Do NOT include `dbt_claude` or `dbt_openai` directly in this file. This package depends on both and will install them for you.
@@ -221,9 +221,11 @@ vars:
 # dbt_project.yml
 
 vars:
-  openai__code_report_credit_rate: 0.04 # your own credits-to-USD rate; estimated_cost = credits * openai__code_report_credit_rate
+  openai__credit_rate: 0.04 # your own credits-to-USD rate; estimated_cost = credits * openai__credit_rate
 ```
 This is a customer-supplied estimate, not a value OpenAI publishes -- see [DECISIONLOG.md](https://github.com/fivetran/dbt_ai_reporting/blob/main/DECISIONLOG.md) for context.
+
+The Codex Analytics API stopped returning credits on 2026-10-10, so `credits` and `estimated_cost` are null on OpenAI rows from that date. Codex cost from then on is in the upstream `openai__compliance_cost_report` model (products `codex` and `work`), which this package doesn't roll up today.
 
 #### Model family overrides (OpenAI)
 

@@ -1,3 +1,23 @@
+# dbt_ai_reporting v0.3.0
+
+[PR #10](https://github.com/fivetran/dbt_ai_reporting/pull/10) includes the following updates:
+
+## Schema/Data Change
+**1 total change • 1 possible breaking change**
+
+| Data Model(s) | Change type | Old | New | Notes |
+| ------------- | ----------- | --- | --- | ----- |
+| `ai_reporting__code_report`<br>(Breaking) | Field value change | `credits` is 0 on OpenAI rows when the source reports none | `credits` is null on OpenAI rows when the source reports none | Passes through the `dbt_openai` v0.3.0 change. The Codex Analytics API stopped returning credits on 2026-10-10, so `credits` and `estimated_cost` are null on OpenAI rows from that date. Codex cost from then on is in `openai__compliance_cost_report` (products `codex` and `work`). |
+
+## Feature Update
+- `estimated_cost` on OpenAI rows of `ai_reporting__code_report` now reads the new `openai__credit_rate` variable from `dbt_openai`. `openai__code_report_credit_rate` is still read when `openai__credit_rate` is not set.
+
+## Dependency Updates
+- Bumps `fivetran/openai` from [">=0.2.0", "<0.3.0"] to [">=0.3.0", "<0.4.0"] — Adds support for the latest upstream release. See the [dbt_openai v0.3.0 release notes](https://github.com/fivetran/dbt_openai/releases/tag/v0.3.0).
+
+## Under the Hood
+- Updates the OpenAI seed data in `integration_tests/seeds` to match `dbt_openai` v0.3.0.
+
 # dbt_ai_reporting v0.2.0
 
 [PR #5](https://github.com/fivetran/dbt_ai_reporting/pull/5) includes the following updates:

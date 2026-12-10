@@ -223,7 +223,7 @@ vars:
 vars:
   openai__credit_rate: 0.04 # your own credits-to-USD rate; estimated_cost = credits * openai__credit_rate
 ```
-This is a customer-supplied estimate, not a value OpenAI publishes -- see [DECISIONLOG.md](https://github.com/fivetran/dbt_ai_reporting/blob/main/DECISIONLOG.md) for context. `openai__credit_rate` replaces `openai__code_report_credit_rate`, which is still read when `openai__credit_rate` isn't set.
+This is a customer-supplied estimate, not a value OpenAI publishes -- see [DECISIONLOG.md](https://github.com/fivetran/dbt_ai_reporting/blob/main/DECISIONLOG.md) for context.
 
 The Codex Analytics API stopped returning credits on 2026-10-10, so `credits` and `estimated_cost` are null on OpenAI rows from that date. Codex cost from then on is in the upstream `openai__compliance_cost_report` model (products `codex` and `work`), which this package doesn't roll up today.
 
